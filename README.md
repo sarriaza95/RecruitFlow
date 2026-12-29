@@ -1,6 +1,6 @@
 # RecruitFlow
 
-Search by name or role, open a profile, choose **Add to opening**, then **Add**. Drafts stay on the profile. Blocked roles show a reason and a next step before submission. Switch Dana and Omar in the header. The selection is per browser tab.
+Search by name or role, open a profile, choose **Add to opening**, then **Add**. Drafts stay on the profile. Blocked roles show a reason and a next step before submission. Use the demo login **dana / Dana123!** or **omar / Omar123!**. Sign out in the header to switch accounts. Use a private window for a second simultaneous session. Sessions expire after eight hours and are cleared by db:reset. Credentials are public demo fixtures only.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ Open http://localhost:3000. On Windows use npm.cmd if PowerShell blocks npm.ps1.
 | Command | Purpose |
 | --- | --- |
 | npm run db:reset | Replace local demo records with the original sample. Destructive. |
-| npm test | Run the eight API scenarios, including simultaneous writes. |
+| npm test | Run the eight API scenarios and an access-control test, including simultaneous writes. |
 | npm run test:concurrency | Run case 8 alone. Starts its own HTTP listener. |
 | npm run build | Compile and type-check the production app. |
 | npm start | Serve the compiled app. |
@@ -46,7 +46,7 @@ For a fresh dedicated PostgreSQL database, set DATABASE_URL in the shell for bot
 - Next.js and TypeScript keep the pages and API in one repository. Plain CSS, native dialogs and Lucide icons keep the UI small. The postgres client exposes transaction boundaries directly. Zod validates commands.
 - lib/rules.ts computes eligibility for the UI and server. lib/service.ts locks the candidate row before reading applications under READ COMMITTED. A waiting writer gets a new statement snapshot after the lock is released. Every mutation uses this path, including withdrawal and summary edits. A partial unique index separately protects active candidate/opening pairs. Direct SQL writers would need to follow the same reservation protocol.
 - Drafts may coexist across clients. Presentation reserves a candidate until the last presentation for that client is withdrawn. A previous draft for a different client stays visible but blocked. A blank or whitespace-only summary prevents presentation. Editing a summary later does not undo a presentation. Withdrawal works even on closed openings. Openings and clients are read-only here.
-- Presenting changes status only. There is no external delivery, client portal or authentication. Seed records have no invented author. Later changes store the last recruiter on applications. The UI refreshes on focus and after writes, including conflicts.
+- Presenting changes status only. There is no external delivery or client portal. Demo sessions use an HttpOnly cookie and server-side checks. Seed records have no invented author. Later changes store the last recruiter on applications. The UI refreshes on focus and after writes, including conflicts.
 - For six people a full directory snapshot is simple. With more time I would add paginated queries, role-based access, audit events, live notifications and a repeatable contention benchmark. A public demo should be isolated from real customer data.
 
 ## How I used AI

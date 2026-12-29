@@ -9,11 +9,18 @@ process.env.DATABASE_URL =
 let db: typeof import("../lib/db").sql;
 let api: typeof import("../app/api/desk/route");
 let url: string;
+const sessions: Record<string, string> = {};
 const server = createServer(async (req, res) => {
   try {
     let body = "";
     for await (const chunk of req) body += chunk;
-    const reply = await api.POST(new Request(url, { method: "POST", body }));
+    const reply = await api.POST(
+      new Request(url, {
+        method: "POST",
+        headers: { cookie: req.headers.cookie || "" },
+        body,
+      }),
+    );
     res.writeHead(reply.status).end(await reply.text());
   } catch (error) {
     console.error(error);
@@ -29,6 +36,9 @@ before(async () => {
 });
 beforeEach(async () => {
   await (await import("../scripts/setup")).setup(true);
+  const { createSession } = await import("../lib/session");
+  for (const id of ["r1", "r2"])
+    sessions[id] = "rf_session=" + (await createSession(id));
 });
 after(async () => {
   server.close();
@@ -42,16 +52,21 @@ async function send(
 ) {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      cookie: sessions[recruiter],
+      "content-type": "application/json",
+    },
     body: JSON.stringify({ candidateId, recruiter, action, ...fields }),
   });
   return { status: res.status, ...((await res.json()) as { error?: string }) };
 }
 const add = (k: string, openingId: string) => send(k, "add", { openingId });
 const apps = async (k: string) =>
-  ((await (await api.GET()).json()) as Desk).applications.filter(
-    (a) => a.candidateId === k,
-  );
+  (
+    (await (
+      await api.GET(new Request(url, { headers: { cookie: sessions.r1 } }))
+    ).json()) as Desk
+  ).applications.filter((a) => a.candidateId === k);
 test("1 Lucia gets one draft even on double submission", async () => {
   assert.deepEqual(
     (await Promise.all([add("k1", "o1"), add("k1", "o1")]))
@@ -109,4 +124,14 @@ test("8 simultaneous presentations for different clients", async () => {
     /Reserved.*Withdraw/,
   );
   assert.deepEqual(saved.map((a) => a.status).sort(), ["draft", "presented"]);
+});
+
+test("Reject anonymous access and impersonation", async () => {
+  assert.equal((await api.GET(new Request(url))).status, 401);
+  assert.equal((await fetch(url, { method: "POST" })).status, 401);
+  assert.equal(
+    (await send("k1", "add", { openingId: "o1", recruiter: "r2" })).status,
+    409,
+  );
+  assert.equal((await apps("k1")).length, 0);
 });

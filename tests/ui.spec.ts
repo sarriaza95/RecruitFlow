@@ -35,8 +35,13 @@ test.beforeAll(async ({ baseURL }) => {
     )
     .toBe(200);
 });
-test.beforeEach(async () => {
+test.beforeEach(async ({ page }) => {
   await setup(true);
+  await page.goto("/");
+  await page.getByLabel("Username").fill("dana");
+  await page.getByLabel("Password").fill("Dana123!");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".user")).toContainText("Dana");
 });
 test.afterAll(async () => {
   server?.kill();
@@ -75,4 +80,20 @@ test("Mobile summary recovery", async ({ page }) => {
   await page.getByText("Save summary").click();
   await page.getByRole("button", { name: "Present" }).click();
   await expect(page.getByText("presented", { exact: true })).toBeVisible();
+});
+
+test("Logout, reject wrong credentials, sign in as Omar", async ({ page }) => {
+  await page.getByText("Sign out").click();
+  await page.goto("/candidates/k1");
+  await expect(page).toHaveURL(/login/);
+  for (const password of ["incorrect", "Omar123!"]) {
+    await page.getByLabel("Username").fill("omar");
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    if (password === "incorrect")
+      await expect(
+        page.getByText(/Incorrect username or password/),
+      ).toBeVisible();
+  }
+  await expect(page.locator(".user")).toContainText("Omar");
 });

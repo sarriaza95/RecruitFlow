@@ -35,3 +35,8 @@ CREATE TABLE IF NOT EXISTS applications (
 CREATE UNIQUE INDEX IF NOT EXISTS one_active
     ON applications ("candidateId", "openingId")
     WHERE status <> 'withdrawn';
+CREATE TABLE IF NOT EXISTS sessions (
+    token text PRIMARY KEY,
+    recruiter text NOT NULL REFERENCES recruiters,
+    expires timestamptz NOT NULL
+);

@@ -4,7 +4,7 @@ import {
   UsersRound,
   BriefcaseBusiness,
   ChevronRight,
-  ChevronDown,
+  LogOut,
   Plus,
   Search,
   ArrowLeft,
@@ -58,14 +58,15 @@ function Art() {
   );
 }
 export default function DeskView({
+  user,
   initial,
   id,
 }: {
+  user: string;
   initial: Desk;
   id?: string;
 }) {
   const [data, set] = useState(initial),
-    [user, choose] = useState("r1"),
     [query, search] = useState(""),
     [filter, change] = useState("All statuses"),
     [roles, find] = useState(""),
@@ -84,11 +85,18 @@ export default function DeskView({
   const person = data.candidates.find((p) => p.id === id);
   async function refresh() {
     const res = await fetch("/api/desk", { cache: "no-store" });
+    if (res.status === 401) {
+      location.assign("/login");
+      return;
+    }
     if (!res.ok) throw Error();
+    if (res.headers.get("x-recruiter") !== user) {
+      location.reload();
+      return;
+    }
     set(await res.json());
   }
   useEffect(() => {
-    choose(sessionStorage.getItem("recruiter") || "r1");
     const sync = () =>
       refresh().catch(() => warn("Could not refresh. Check your connection."));
     window.addEventListener("focus", sync);
@@ -158,28 +166,19 @@ export default function DeskView({
             <UsersRound />
             Candidates
           </a>
-          <label className="user">
+          <div className="user">
             <b>{user === "r1" ? "D" : "O"}</b>
             <span>
               <small>Recruiter</small>
               {data.recruiters.find((r) => r.id === user)?.name}
             </span>
-            <ChevronDown />
-            <select
-              aria-label="Recruiter"
-              value={user}
-              onChange={(e) => {
-                choose(e.target.value);
-                sessionStorage.setItem("recruiter", e.target.value);
-              }}
-            >
-              {data.recruiters.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </label>
+            <form method="post" action="/api/session">
+              <button name="logout" value="1">
+                <LogOut />
+                Sign out
+              </button>
+            </form>
+          </div>
         </nav>
       </header>
       <main>
