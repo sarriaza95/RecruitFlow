@@ -116,8 +116,13 @@ test("8 simultaneous presentations for different clients", async () => {
     send("k6", "present", { id: 5 }, "r2"),
   ]);
   const saved =
-    await db`select status,"openingId" from applications where "candidateId"='k6'`;
+    await db`select status,"openingId","updatedBy" from applications where "candidateId"='k6'`;
   console.log(results, Array.from(saved));
+  const winner = results.findIndex((r) => r.status === 200);
+  const presented = saved.find((row) => row.status === "presented");
+  assert.equal(presented?.openingId, ["o1", "o3"][winner]);
+  assert.equal(presented?.updatedBy, ["r1", "r2"][winner]);
+  assert.equal(saved.find((row) => row.status === "draft")?.updatedBy, null);
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
   assert.match(
     results.find((r) => r.status === 409)!.error!,
