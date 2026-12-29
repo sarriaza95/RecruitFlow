@@ -1,5 +1,7 @@
 # RecruitFlow
 
+[Open the live demo](https://recruitflow-dots.vercel.app) · No registration required.
+
 Search by name or role, open a profile, choose **Add to opening**, then **Add**. Drafts stay on the profile. Blocked roles show a reason and a next step before submission. Use the demo login **dana / Dana123!** or **omar / Omar123!**. Sign out in the header to switch accounts. Use a private window for a second simultaneous session. Sessions expire after eight hours and are cleared by db:reset. Credentials are public demo fixtures only.
 
 ## Run locally
