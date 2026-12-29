@@ -1,0 +1,20 @@
+name: recruitflow
+services:
+  db: &database
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: recruitflow
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+  test:
+    <<: *database
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["testdata:/var/lib/postgresql/data"]
+volumes:
+  data:
+  testdata:
