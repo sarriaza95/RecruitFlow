@@ -1,0 +1,12 @@
+.data/
+.env*
+.git/
+.next/
+node_modules/
+test-results/
+*.log
+*.tsbuildinfo
+tests/
+playwright.config.ts
+compose.yaml
+scripts/local.mjs
