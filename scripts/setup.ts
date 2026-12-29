@@ -3,6 +3,7 @@ import data from "./sample.json";
 import { readFileSync } from "node:fs";
 export async function setup(reset = false) {
   await sql.begin(async (tx) => {
+    await tx`set local client_min_messages to warning`;
     await tx.unsafe(readFileSync("scripts/schema.sql", "utf8"));
     if (reset)
       await tx`truncate applications,candidates,openings,clients,recruiters restart identity`;

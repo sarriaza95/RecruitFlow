@@ -8,6 +8,7 @@ for (const port of [55432, 55433]) {
     password: "local",
     port,
     persistent: true,
+    initdbFlags: ["--encoding=UTF8"],
   });
   const fresh = !existsSync(databaseDir + "/PG_VERSION");
   if (fresh) await db.initialise();
