@@ -33,13 +33,17 @@ Open http://localhost:3000. On Windows use npm.cmd if PowerShell blocks npm.ps1.
 
 Keep both databases running. Run test commands sequentially. Each suite resets the dedicated instance on port 55433, never the visible app on 55432. Browser tests require Google Chrome. To replay a manual case, reset the demo and refresh the browser first.
 
-Case 8 sends two POSTs together with Promise.all to a loopback HTTP adapter around the same route handler. They target Peter’s two drafts with different recruiter IDs. The test checks HTTP 200 and 409, an actionable message, and one presented row plus one draft in PostgreSQL. Either recruiter can win. This is an integration test, not a throughput benchmark.
+Case 8 sends two POSTs together with Promise.all to a loopback HTTP adapter around the same route handler. They target Peter’s two drafts with different recruiter IDs. The test checks HTTP 200 and 409, an actionable message, and one presented row plus one draft in PostgreSQL. It also checks that the saved opening and recruiter match the successful request and that the losing draft remains untouched. Either recruiter can win. This is an integration test, not a throughput benchmark.
 
 ## PostgreSQL migration
 
 The local launcher runs actual PostgreSQL binaries. As an optional alternative, use **docker compose up -d --wait** instead of db:local. Both use the same ports. The Compose configuration has not been tested here.
 
 For a fresh dedicated PostgreSQL database, set DATABASE_URL in the shell for both the setup command and the app. Run **npm run db:setup** once. It applies scripts/schema.sql transactionally and seeds scripts/sample.json if there are no candidates. To install only the initial schema, run **psql -d recruitflow -f scripts/schema.sql** against the intended server. The initial migration creates missing objects. It does not upgrade incompatible existing tables or move existing records. For a live dataset use pg_dump and pg_restore into a clean database instead of reseeding. Keep remote credentials out of Git. The reset CLI refuses non-default URLs.
+
+## Public demo setup
+
+For Vercel, connect a dedicated PostgreSQL database as DATABASE_URL before deploying. The build applies the initial schema and loads the six fictitious profiles only when the candidates table is empty. Deployments preserve existing applications. Do not point a preview at a production database. Use the demo credentials above without registering an account.
 
 ## Decisions and assumptions
 
